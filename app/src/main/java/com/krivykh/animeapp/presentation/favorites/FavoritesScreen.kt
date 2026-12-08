@@ -18,32 +18,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.krivykh.animeapp.di.AppModule
-import com.krivykh.animeapp.domain.model.Anime
 import com.krivykh.animeapp.presentation.anime_list.AnimeItem
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-
-class FavoritesViewModel : ViewModel() {
-    private val repository = AppModule.repository
-
-    val favorites: StateFlow<List<Anime>> = repository.getFavorites()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.Lazily,
-            initialValue = emptyList()
-        )
-}
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoritesScreen(
     onAnimeClick: (String) -> Unit,
-    viewModel: FavoritesViewModel = viewModel()
+    viewModel: FavoritesViewModel = koinViewModel()
 ) {
     val favorites by viewModel.favorites.collectAsState()
 

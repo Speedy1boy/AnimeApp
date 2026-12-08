@@ -69,4 +69,7 @@ dependencies {
     releaseImplementation(libs.library.no.op)
     implementation(project(":core"))
     implementation(project(":profile"))
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose.viewmodel)
 }

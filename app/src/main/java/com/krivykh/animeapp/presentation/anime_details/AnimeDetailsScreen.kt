@@ -28,15 +28,20 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.krivykh.animeapp.domain.model.Anime
+import com.krivykh.animeapp.presentation.common.displayEpisodes
+import com.krivykh.animeapp.presentation.common.displayRating
+import com.krivykh.animeapp.presentation.common.displayStatus
+import com.krivykh.animeapp.presentation.common.displaySynopsis
+import com.krivykh.animeapp.presentation.common.displayTitle
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnimeDetailsScreen(
     onBackClick: () -> Unit,
-    viewModel: AnimeDetailsViewModel = viewModel()
+    viewModel: AnimeDetailsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
@@ -44,7 +49,7 @@ fun AnimeDetailsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(uiState.anime?.title ?: "Загрузка...") },
+                title = { Text(uiState.anime?.displayTitle() ?: "Загрузка...") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
@@ -101,7 +106,7 @@ fun AnimeDetailsContent(anime: Anime) {
 
         AsyncImage(
             model = anime.posterImageUrl,
-            contentDescription = anime.title,
+            contentDescription = anime.displayTitle(),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .width(140.dp)
@@ -113,7 +118,7 @@ fun AnimeDetailsContent(anime: Anime) {
         )
 
         Text(
-            text = anime.title,
+            text = anime.displayTitle(),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.constrainAs(title) {
                 top.linkTo(poster.top)
@@ -124,7 +129,7 @@ fun AnimeDetailsContent(anime: Anime) {
         )
 
         Text(
-            text = "Status: ${anime.status}",
+            text = "Статус: ${anime.displayStatus()}",
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.constrainAs(status) {
                 top.linkTo(title.bottom, margin = 8.dp)
@@ -133,7 +138,7 @@ fun AnimeDetailsContent(anime: Anime) {
         )
 
         Text(
-            text = "Synopsis",
+            text = "Описание",
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.constrainAs(synopsisLabel) {
                 top.linkTo(poster.bottom, margin = 24.dp)
@@ -142,7 +147,7 @@ fun AnimeDetailsContent(anime: Anime) {
         )
 
         Text(
-            text = anime.synopsis,
+            text = anime.displaySynopsis(),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.constrainAs(synopsis) {
                 top.linkTo(synopsisLabel.bottom, margin = 8.dp)
@@ -153,7 +158,7 @@ fun AnimeDetailsContent(anime: Anime) {
         )
 
         Text(
-            text = "Episodes: ${anime.episodeCount} | Rating: ${anime.averageRating}",
+            text = "Эпизоды: ${anime.displayEpisodes()} | Рейтинг: ${anime.displayRating()}",
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.constrainAs(info) {
                 top.linkTo(synopsis.bottom, margin = 24.dp)

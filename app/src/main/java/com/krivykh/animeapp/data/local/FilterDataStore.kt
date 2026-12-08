@@ -11,26 +11,29 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-data class FilterSettings(
-    val searchQuery: String = "",
-    val status: String = "All"
+data class FilterPreferences(
+    val searchQuery: String?,
+    val status: String?
 )
 
 class FilterDataStore(private val context: Context) {
-    private val SEARCH_QUERY_KEY = stringPreferencesKey("search_query")
-    private val STATUS_KEY = stringPreferencesKey("status")
 
-    val filterSettingsFlow: Flow<FilterSettings> = context.dataStore.data.map { preferences ->
-        FilterSettings(
-            searchQuery = preferences[SEARCH_QUERY_KEY] ?: "",
-            status = preferences[STATUS_KEY] ?: "All"
+    val preferencesFlow: Flow<FilterPreferences> = context.dataStore.data.map { preferences ->
+        FilterPreferences(
+            searchQuery = preferences[SEARCH_QUERY_KEY],
+            status = preferences[STATUS_KEY]
         )
     }
 
-    suspend fun saveFilters(searchQuery: String, status: String) {
+    suspend fun save(searchQuery: String, status: String) {
         context.dataStore.edit { preferences ->
             preferences[SEARCH_QUERY_KEY] = searchQuery
             preferences[STATUS_KEY] = status
         }
+    }
+
+    private companion object {
+        val SEARCH_QUERY_KEY = stringPreferencesKey("search_query")
+        val STATUS_KEY = stringPreferencesKey("status")
     }
 }

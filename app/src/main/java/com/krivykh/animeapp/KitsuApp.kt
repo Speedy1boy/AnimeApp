@@ -1,18 +1,28 @@
 package com.krivykh.animeapp
 
 import android.app.Application
-import android.content.Context
-import com.krivykh.animeapp.core.CoreProvider
+import com.krivykh.animeapp.core.di.coreModule
+import com.krivykh.animeapp.di.domainModule
+import com.krivykh.animeapp.di.networkModule
+import com.krivykh.animeapp.di.presentationModule
+import com.krivykh.animeapp.di.storageModule
+import com.krivykh.animeapp.profile.di.profileModule
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 
 class KitsuApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        appContext = applicationContext
-        CoreProvider.init(this)
-    }
-
-    companion object {
-        lateinit var appContext: Context
-            private set
+        startKoin {
+            androidContext(this@KitsuApp)
+            modules(
+                coreModule,
+                networkModule,
+                storageModule,
+                domainModule,
+                presentationModule,
+                profileModule
+            )
+        }
     }
 }
