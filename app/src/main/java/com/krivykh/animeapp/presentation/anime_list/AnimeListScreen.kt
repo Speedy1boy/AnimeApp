@@ -26,14 +26,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.krivykh.animeapp.domain.model.Anime
+import com.krivykh.animeapp.presentation.common.displayRating
+import com.krivykh.animeapp.presentation.common.displayStatus
+import com.krivykh.animeapp.presentation.common.displayTitle
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AnimeListScreen(
     onAnimeClick: (String) -> Unit,
-    viewModel: AnimeListViewModel = viewModel()
+    viewModel: AnimeListViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -46,7 +49,7 @@ fun AnimeListScreen(
             }
             uiState.errorMessage != null -> {
                 Text(
-                    text = uiState.errorMessage ?: "Unknown Error",
+                    text = uiState.errorMessage ?: "Неизвестная ошибка",
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.align(Alignment.Center)
                 )
@@ -88,7 +91,7 @@ fun AnimeItem(
         ) {
             AsyncImage(
                 model = anime.posterImageUrl,
-                contentDescription = anime.title,
+                contentDescription = anime.displayTitle(),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .width(100.dp)
@@ -101,20 +104,20 @@ fun AnimeItem(
                     .fillMaxSize()
             ) {
                 Text(
-                    text = anime.title,
+                    text = anime.displayTitle(),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 Text(
-                    text = "Rating: ${anime.averageRating}",
+                    text = "Рейтинг: ${anime.displayRating()}",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 4.dp)
                 )
 
                 Text(
-                    text = "Status: ${anime.status}",
+                    text = "Статус: ${anime.displayStatus()}",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 4.dp)
                 )

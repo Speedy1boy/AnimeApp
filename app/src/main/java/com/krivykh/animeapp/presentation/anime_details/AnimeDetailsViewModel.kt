@@ -3,8 +3,11 @@ package com.krivykh.animeapp.presentation.anime_details
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.krivykh.animeapp.di.AppModule
 import com.krivykh.animeapp.domain.model.Anime
+import com.krivykh.animeapp.domain.repository.AnimeRepository
+import com.krivykh.animeapp.domain.usecase.GetAnimeDetailsUseCase
+import com.krivykh.animeapp.presentation.common.launchSafely
+import com.krivykh.animeapp.presentation.common.toUserMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,11 +23,11 @@ data class AnimeDetailsUiState(
 )
 
 class AnimeDetailsViewModel(
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val getAnimeDetails: GetAnimeDetailsUseCase,
+    private val repository: AnimeRepository
 ) : ViewModel() {
 
-    private val getAnimeDetailsUseCase = AppModule.getAnimeDetailsUseCase
-    private val repository = AppModule.repository
     private val animeId: String = checkNotNull(savedStateHandle["animeId"])
 
     private val _uiState = MutableStateFlow(AnimeDetailsUiState())
@@ -41,17 +44,10 @@ class AnimeDetailsViewModel(
         loadAnimeDetails()
     }
 
-    private fun loadAnimeDetails() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            runCatching {
-                getAnimeDetailsUseCase(animeId)
-            }.onSuccess { result ->
-                _uiState.update { it.copy(isLoading = false, anime = result) }
-            }.onFailure { error ->
-                _uiState.update { it.copy(isLoading = false, errorMessage = error.message) }
-            }
-        }
+    private fun loadAnimeDetails() = launchSafely(onError = ::showError) {
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        val anime = getAnimeDetails(animeId)
+        _uiState.update { it.copy(isLoading = false, anime = anime) }
     }
 
     fun toggleFavorite() {
@@ -63,5 +59,9 @@ class AnimeDetailsViewModel(
                 repository.addFavorite(anime)
             }
         }
+    }
+
+    private fun showError(error: Throwable) {
+        _uiState.update { it.copy(isLoading = false, errorMessage = error.toUserMessage()) }
     }
 }

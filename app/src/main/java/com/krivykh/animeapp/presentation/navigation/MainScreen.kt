@@ -22,7 +22,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.krivykh.animeapp.di.AppModule
+import org.koin.compose.viewmodel.koinViewModel
 import com.krivykh.animeapp.presentation.anime_details.AnimeDetailsScreen
 import com.krivykh.animeapp.presentation.anime_list.AnimeListScreen
 import com.krivykh.animeapp.presentation.favorites.FavoritesScreen
@@ -34,7 +34,8 @@ import com.krivykh.animeapp.presentation.profile.ProfileScreen
 @Composable
 fun MainScreen() {
     val navController = rememberNavController()
-    val isBadgeVisible by AppModule.filterBadgeCache.isBadgeVisible.collectAsState()
+    val mainViewModel: MainViewModel = koinViewModel()
+    val isBadgeVisible by mainViewModel.isFilterBadgeVisible.collectAsState()
 
     val bottomNavItems = listOf(
         BottomNavItem(Screen.AnimeList, "Аниме", Icons.AutoMirrored.Filled.List),

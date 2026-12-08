@@ -2,68 +2,54 @@ package com.krivykh.animeapp.di
 
 import androidx.room.Room
 import com.chuckerteam.chucker.api.ChuckerInterceptor
-import com.krivykh.animeapp.KitsuApp
-import com.krivykh.animeapp.data.local.FilterBadgeCache
 import com.krivykh.animeapp.data.local.FilterDataStore
-import com.krivykh.animeapp.data.local.ProfileDataStore
 import com.krivykh.animeapp.data.local.room.AppDatabase
 import com.krivykh.animeapp.data.remote.KitsuApi
 import com.krivykh.animeapp.data.repository.AnimeRepositoryImpl
+import com.krivykh.animeapp.data.repository.FilterRepositoryImpl
 import com.krivykh.animeapp.domain.repository.AnimeRepository
+import com.krivykh.animeapp.domain.repository.FilterRepository
 import com.krivykh.animeapp.domain.usecase.GetAnimeDetailsUseCase
 import com.krivykh.animeapp.domain.usecase.GetAnimeListUseCase
 import okhttp3.OkHttpClient
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
+import org.koin.dsl.module
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
-object AppModule {
-    private val okHttpClient by lazy {
+private const val BASE_URL = "https://kitsu.app/api/edge/"
+private const val DATABASE_NAME = "anime_database"
+
+val networkModule = module {
+    single {
         OkHttpClient.Builder()
-            .addInterceptor(ChuckerInterceptor(KitsuApp.appContext))
+            .addInterceptor(ChuckerInterceptor(androidContext()))
             .build()
     }
-
-    private val retrofit by lazy {
+    single {
         Retrofit.Builder()
-            .baseUrl("https://kitsu.app/api/edge/")
-            .client(okHttpClient)
+            .baseUrl(BASE_URL)
+            .client(get())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
+    single { get<Retrofit>().create(KitsuApi::class.java) }
+}
 
-    private val kitsuApi: KitsuApi by lazy {
-        retrofit.create(KitsuApi::class.java)
+val storageModule = module {
+    single {
+        Room.databaseBuilder(androidContext(), AppDatabase::class.java, DATABASE_NAME).build()
     }
+    single { get<AppDatabase>().animeDao() }
+    singleOf(::FilterDataStore)
+}
 
-    private val database: AppDatabase by lazy {
-        Room.databaseBuilder(
-            KitsuApp.appContext,
-            AppDatabase::class.java,
-            "anime_database"
-        ).build()
-    }
-
-    val filterDataStore by lazy {
-        FilterDataStore(KitsuApp.appContext)
-    }
-
-    val filterBadgeCache by lazy {
-        FilterBadgeCache()
-    }
-
-    val repository: AnimeRepository by lazy {
-        AnimeRepositoryImpl(kitsuApi, database.animeDao())
-    }
-
-    val getAnimeListUseCase by lazy {
-        GetAnimeListUseCase(repository)
-    }
-
-    val getAnimeDetailsUseCase by lazy {
-        GetAnimeDetailsUseCase(repository)
-    }
-
-    val profileDataStore by lazy {
-        ProfileDataStore(KitsuApp.appContext)
-    }
+val domainModule = module {
+    singleOf(::AnimeRepositoryImpl) bind AnimeRepository::class
+    singleOf(::FilterRepositoryImpl) bind FilterRepository::class
+    factoryOf(::GetAnimeListUseCase)
+    factoryOf(::GetAnimeDetailsUseCase)
 }
